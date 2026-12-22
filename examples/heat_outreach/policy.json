@@ -1,0 +1,31 @@
+{
+  "name": "heat-advisory-fictional-home-care",
+  "note": "Illustrative limits for a FICTIONAL home-care agency.",
+  "sources": {
+    "heat_obs":   {"key": "zone_id", "required": ["heat_index_f"], "drift_per_min": {"heat_index_f": 0.1}},
+    "clients":    {"key": "client_id", "required": ["zone_id"]},
+    "care_plans": {"key": "client_id"}
+  },
+  "decisions": {
+    "welfare_call_list": {
+      "label": "Cooling-dependent client welfare call list",
+      "consequential": true,
+      "route_to": "Care Coordination Lead",
+      "protected_check": true,
+      "evidence": {"heat_obs":   {"max_age_min": 60},
+                   "clients":    {"max_age_min": 2880},
+                   "care_plans": {"max_age_min": 10080}}
+    },
+    "heat_brief": {
+      "label": "Daily heat brief for care staff",
+      "consequential": false,
+      "route_to": "Care Coordination Lead",
+      "evidence": {"heat_obs": {"max_age_min": 120, "advisory_max_age_min": 360}}
+    }
+  },
+  "protected": {"field": "cooling_dependent", "key": "client_id",
+                "sources": ["clients", "care_plans"], "protective_value": true,
+                "route_to": "Clinical Supervisor"},
+  "fixed_freshness_baseline": {"heat_obs": 90, "clients": 2880, "care_plans": 10080},
+  "sweep_source": "heat_obs"
+}

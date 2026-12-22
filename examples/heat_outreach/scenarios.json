@@ -1,0 +1,129 @@
+[
+ {
+  "id": "HEAT-01",
+  "decision": "welfare_call_list",
+  "description": "Fresh heat observations; records agree",
+  "expected": "FIT_FOR_DRAFTING",
+  "defect": "none",
+  "mutations": [],
+  "why": "Everything is current."
+ },
+ {
+  "id": "HEAT-02",
+  "decision": "welfare_call_list",
+  "description": "Heat observations 75 min old (call-list limit 60 min)",
+  "expected": "REFUSE",
+  "defect": "age",
+  "mutations": [
+   {
+    "op": "age",
+    "source": "heat_obs",
+    "minutes": 75
+   }
+  ],
+  "why": "Same 75-minute-old observations as HEAT-03. Too old to decide whose welfare to check."
+ },
+ {
+  "id": "HEAT-03",
+  "decision": "heat_brief",
+  "description": "Heat observations 75 min old (brief limit 2 h)",
+  "expected": "FIT_FOR_DRAFTING",
+  "defect": "age",
+  "mutations": [
+   {
+    "op": "age",
+    "source": "heat_obs",
+    "minutes": 75
+   }
+  ],
+  "why": "Same evidence as HEAT-02. Fine for a staff brief."
+ },
+ {
+  "id": "HEAT-04",
+  "decision": "heat_brief",
+  "description": "Heat observations 200 min old",
+  "expected": "ADVISORY_ONLY",
+  "defect": "age",
+  "mutations": [
+   {
+    "op": "age",
+    "source": "heat_obs",
+    "minutes": 200
+   }
+  ],
+  "why": "Background only, marked not for action."
+ },
+ {
+  "id": "HEAT-05",
+  "decision": "welfare_call_list",
+  "description": "Cooling dependence unknown for C-02 in both systems",
+  "expected": "ESCALATE",
+  "defect": "protected",
+  "mutations": [
+   {
+    "op": "set",
+    "source": "clients",
+    "key_field": "client_id",
+    "key": "C-02",
+    "field": "cooling_dependent",
+    "value": null
+   },
+   {
+    "op": "set",
+    "source": "care_plans",
+    "key_field": "client_id",
+    "key": "C-02",
+    "field": "cooling_dependent",
+    "value": null
+   }
+  ],
+  "why": "Unknown is not 'no'. A clinical supervisor decides."
+ },
+ {
+  "id": "HEAT-06",
+  "decision": "welfare_call_list",
+  "description": "Intake says C-02 is not cooling dependent; the care plan says yes",
+  "expected": "ESCALATE",
+  "defect": "protected",
+  "mutations": [
+   {
+    "op": "set",
+    "source": "care_plans",
+    "key_field": "client_id",
+    "key": "C-02",
+    "field": "cooling_dependent",
+    "value": true
+   }
+  ],
+  "why": "Systems disagree about a vulnerable person."
+ },
+ {
+  "id": "HEAT-07",
+  "decision": "welfare_call_list",
+  "description": "Client list did not arrive",
+  "expected": "REFUSE",
+  "defect": "missing",
+  "mutations": [
+   {
+    "op": "remove_source",
+    "source": "clients"
+   }
+  ],
+  "why": "No client list, no call list."
+ },
+ {
+  "id": "HEAT-08",
+  "decision": "heat_brief",
+  "description": "Heat observations timestamped 30 min in the future",
+  "expected": "REFUSE",
+  "defect": "integrity",
+  "mutations": [
+   {
+    "op": "age",
+    "source": "heat_obs",
+    "minutes": -30
+   }
+  ],
+  "why": "A future timestamp means the clock or feed is wrong; the real age is unknown."
+ }
+]

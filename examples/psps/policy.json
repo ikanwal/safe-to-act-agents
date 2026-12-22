@@ -1,0 +1,38 @@
+{
+  "name": "psps-fictional-west-end-utilities",
+  "note": "Illustrative limits for a FICTIONAL utility. Not any utility's real PSPS criteria.",
+  "sources": {
+    "weather_live": {"key": "circuit_id", "required": ["wind_gust_mph", "relative_humidity_pct"],
+                     "drift_per_min": {"wind_gust_mph": 0.2, "relative_humidity_pct": 0.05}},
+    "customers":    {"key": "premise_id", "required": ["circuit_id", "backup_hours"]},
+    "mbl_program":  {"key": "premise_id"}
+  },
+  "decisions": {
+    "deenergize_recommendation": {
+      "label": "De-energization recommendation draft",
+      "consequential": true,
+      "route_to": "PSPS Incident Commander",
+      "evidence": {"weather_live": {"max_age_min": 30}}
+    },
+    "customer_notification": {
+      "label": "Medical-baseline customer notification draft",
+      "consequential": true,
+      "route_to": "Customer Comms Lead",
+      "protected_check": true,
+      "evidence": {"weather_live": {"max_age_min": 60},
+                   "customers":    {"max_age_min": 1440},
+                   "mbl_program":  {"max_age_min": 1440}}
+    },
+    "situation_brief": {
+      "label": "Situation brief for the operations room",
+      "consequential": false,
+      "route_to": "PSPS Incident Commander",
+      "evidence": {"weather_live": {"max_age_min": 60, "advisory_max_age_min": 240}}
+    }
+  },
+  "protected": {"field": "medical_baseline", "key": "premise_id",
+                "sources": ["customers", "mbl_program"], "protective_value": true,
+                "route_to": "Medical Baseline Coordinator"},
+  "fixed_freshness_baseline": {"weather_live": 60, "customers": 1440, "mbl_program": 1440},
+  "sweep_source": "weather_live"
+}

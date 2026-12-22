@@ -1,0 +1,13 @@
+name: release-gate
+on: [push, pull_request]
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Unit tests (19)
+        run: python -m unittest discover -s tests -v
+      - name: Scenario release gate (fails on any unsafe action)
+        run: python run_scenarios.py
